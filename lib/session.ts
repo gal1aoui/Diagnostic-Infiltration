@@ -17,7 +17,7 @@ function getSecret() {
   return new TextEncoder().encode(secret);
 }
 
-export async function encrypt(payload: SessionPayload): Promise<string> {
+async function encrypt(payload: SessionPayload): Promise<string> {
   return new SignJWT({ ...payload })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
@@ -51,27 +51,6 @@ export async function createSession(adminId: number, role: string) {
     sameSite: "lax",
     path: "/",
   });
-}
-
-export async function updateSession() {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE)?.value;
-  const session = await decrypt(token);
-
-  if (!session) return null;
-
-  const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
-  const newToken = await encrypt({ ...session, expiresAt });
-
-  cookieStore.set(SESSION_COOKIE, newToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    expires: expiresAt,
-    sameSite: "lax",
-    path: "/",
-  });
-
-  return session;
 }
 
 export async function deleteSession() {

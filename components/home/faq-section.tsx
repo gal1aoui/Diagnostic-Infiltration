@@ -1,33 +1,29 @@
 const FAQ = [
   {
-    q: "Qu'est-ce qu'un diagnostic d'infiltration ?",
-    a: "C'est une inspection technique qui identifie l'origine exacte d'une infiltration d'eau dans un bâtiment — toit, façade, sous-sol, salle de bain, etc. — à l'aide d'outils non-destructifs (caméra thermique, humidimètre, endoscope).",
+    q: "Êtes-vous une entreprise d'étanchéité ?",
+    a: "Non. Le positionnement est celui d'un spécialiste indépendant. L'objectif est de comprendre l'origine du problème et d'aider à décider avant d'engager des travaux.",
   },
   {
-    q: "Intervenez-vous sans faire de travaux destructifs ?",
-    a: "Oui. Notre approche est 100% non-destructive. Nous localisons le problème sans démolir ni percer. Le rapport précise ensuite les seuls travaux nécessaires, ce qui évite les réparations inutiles.",
+    q: "Pouvez-vous analyser un devis déjà reçu ?",
+    a: "Oui. L'analyse de devis compare les hypothèses, les postes proposés et les points flous afin de savoir ce qui paraît nécessaire, excessif ou incomplet.",
   },
   {
-    q: "Dans quels délais intervenez-vous ?",
-    a: "Nous intervenons généralement dans les 24 à 48h suivant votre demande. En cas d'urgence (dégât des eaux actif), contactez-nous directement par téléphone.",
+    q: "Faut-il envoyer des photos ?",
+    a: "Oui, si possible. Les photos des traces, fissures, zones touchées, plans ou devis aident à préparer le premier avis et à qualifier la demande.",
   },
   {
-    q: "Quelles zones géographiques couvrez-vous ?",
-    a: "Nous intervenons sur tout le canton de Genève, Lausanne, le Vaud, ainsi que Nyon, Morges, Yverdon et les communes environnantes. Contactez-nous pour les zones plus éloignées.",
+    q: "Dans quelles zones intervenez-vous ?",
+    a: "La stratégie initiale cible Genève et les communes listées du canton de Vaud : Nyon, Gland, Rolle, Aubonne, Morges, Saint-Prex, Préverenges, Écublens, Pully et Lausanne.",
   },
   {
-    q: "Le diagnostic inclut-il un rapport écrit ?",
-    a: "Oui. À l'issue de chaque intervention, nous remettons un rapport technique illustré (photos, cartographie des zones humides, schémas) avec nos conclusions et préconisations.",
-  },
-  {
-    q: "Peut-on utiliser le rapport pour une assurance ou une régie ?",
-    a: "Absolument. Le rapport est signé par un expert certifié et peut être soumis à votre assurance, votre régie ou un tribunal dans le cadre d'un litige.",
+    q: "À qui s'adresse le service ?",
+    a: "Aux propriétaires, PPE, régies et investisseurs immobiliers qui veulent comprendre une infiltration, une humidité persistante ou un défaut d'étanchéité avant travaux.",
   },
 ];
 
 export function FaqSection() {
   return (
-    <section className="py-20">
+    <section className="bg-background py-20">
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
         <div className="mb-10 text-center">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-accent">
@@ -50,7 +46,7 @@ export function FaqSection() {
                   ▾
                 </span>
               </summary>
-              <p className="pb-4 pt-1 text-sm leading-relaxed text-muted-foreground">
+              <p className="pb-4 pt-1 text-sm leading-7 text-muted-foreground">
                 {item.a}
               </p>
             </details>

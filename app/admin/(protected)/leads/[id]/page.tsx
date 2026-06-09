@@ -1,10 +1,12 @@
+import { Paperclip, Phone, WhatsappLogo } from "@phosphor-icons/react/dist/ssr";
 import { asc, eq } from "drizzle-orm";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
-import { leadEvents, leads } from "@/lib/db/schema";
+import { leadAttachments, leadEvents, leads } from "@/lib/db/schema";
 import { updateLeadStatusAction } from "./actions";
 
 const STATUS_LABELS: Record<string, string> = {
@@ -34,7 +36,7 @@ export default async function LeadDetailPage({
   const leadId = Number(id);
   if (!Number.isInteger(leadId) || leadId <= 0) notFound();
 
-  const [lead, events] = await Promise.all([
+  const [lead, events, attachments] = await Promise.all([
     db
       .select()
       .from(leads)
@@ -46,6 +48,11 @@ export default async function LeadDetailPage({
       .from(leadEvents)
       .where(eq(leadEvents.leadId, leadId))
       .orderBy(asc(leadEvents.createdAt)),
+    db
+      .select()
+      .from(leadAttachments)
+      .where(eq(leadAttachments.leadId, leadId))
+      .orderBy(asc(leadAttachments.createdAt)),
   ]);
 
   if (!lead) notFound();
@@ -83,9 +90,29 @@ export default async function LeadDetailPage({
         <div className="space-y-6 lg:col-span-2">
           {/* Contact info */}
           <section className="rounded-[--radius] border border-border bg-background p-5">
-            <h2 className="mb-4 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
-              Informations
-            </h2>
+            <div className="mb-4 flex items-center justify-between gap-3">
+              <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                Informations
+              </h2>
+              <div className="flex gap-2">
+                <a
+                  href={`tel:${lead.phone.replace(/\s/g, "")}`}
+                  className="inline-flex items-center gap-1 rounded-[--radius] bg-primary px-2.5 py-1.5 text-xs font-semibold text-primary-foreground"
+                >
+                  <Phone size={12} weight="bold" />
+                  Appel
+                </a>
+                <a
+                  href={`https://wa.me/${lead.phone.replace(/[^0-9]/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-[--radius] bg-[#25D366]/10 px-2.5 py-1.5 text-xs font-semibold text-[#128C7E]"
+                >
+                  <WhatsappLogo size={12} weight="fill" />
+                  WhatsApp
+                </a>
+              </div>
+            </div>
             <dl className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {INFO_ROWS.map(([label, value]) => (
                 <div key={label}>
@@ -106,6 +133,46 @@ export default async function LeadDetailPage({
               </div>
             )}
           </section>
+
+          {attachments.length > 0 && (
+            <section className="rounded-[--radius] border border-border bg-background p-5">
+              <h2 className="mb-4 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+                <Paperclip size={14} weight="bold" />
+                Photos et pièces jointes
+              </h2>
+              <div className="grid gap-4 sm:grid-cols-2">
+                {attachments.map((attachment) => {
+                  const url = `/api/admin/leads/${lead.id}/attachments/${attachment.id}`;
+                  return (
+                    <a
+                      key={attachment.id}
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group overflow-hidden rounded-[--radius] border border-border bg-muted"
+                    >
+                      <Image
+                        src={url}
+                        alt={attachment.originalFilename}
+                        width={640}
+                        height={480}
+                        unoptimized
+                        className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-[1.02]"
+                      />
+                      <div className="bg-background p-3">
+                        <p className="truncate text-sm font-medium text-foreground">
+                          {attachment.originalFilename}
+                        </p>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {(attachment.sizeBytes / 1024 / 1024).toFixed(1)} Mo
+                        </p>
+                      </div>
+                    </a>
+                  );
+                })}
+              </div>
+            </section>
+          )}
 
           {/* Timeline */}
           {events.length > 0 && (

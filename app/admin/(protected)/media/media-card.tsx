@@ -18,7 +18,13 @@ interface Props {
   sizeBytes: number | null;
 }
 
-export function MediaCard({ id, storageKey, altText, mimeType, sizeBytes }: Props) {
+export function MediaCard({
+  id,
+  storageKey,
+  altText,
+  mimeType,
+  sizeBytes,
+}: Props) {
   return (
     <div className="group relative overflow-hidden rounded-[--radius] border border-border bg-muted">
       {mimeType.startsWith("image/") ? (

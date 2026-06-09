@@ -5,39 +5,19 @@ import {
   WhatsappLogo,
 } from "@phosphor-icons/react/dist/ssr";
 import Link from "next/link";
+import { REQUIRED_AREAS, REQUIRED_SERVICES } from "@/lib/brief-content";
+import { getSiteSettings } from "@/lib/site-settings";
 
-const PHONE = "+41 22 000 00 00";
-const WHATSAPP = "+41220000000";
-const EMAIL = "contact@diagnostic-infiltration.ch";
+export async function SiteFooter() {
+  const settings = await getSiteSettings();
 
-const services = [
-  {
-    href: "/services/diagnostic-infiltration",
-    label: "Diagnostic infiltration",
-  },
-  { href: "/services/detection-fuites", label: "Détection de fuites" },
-  { href: "/services/camera-thermique", label: "Caméra thermique" },
-  { href: "/services/mesure-humidite", label: "Mesure d'humidité" },
-  { href: "/services/facade-toiture", label: "Façade & toiture" },
-];
-
-const zones = [
-  { href: "/zones/geneve", label: "Genève" },
-  { href: "/zones/lausanne", label: "Lausanne" },
-  { href: "/zones/vaud", label: "Vaud" },
-  { href: "/zones/nyon", label: "Nyon" },
-  { href: "/zones/morges", label: "Morges" },
-];
-
-export function SiteFooter() {
   return (
-    <footer className="border-t border-border/60 bg-secondary/40">
+    <footer className="border-t border-border/70 bg-secondary/35">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {/* Brand column */}
-          <div className="lg:col-span-1">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1fr]">
+          <div>
             <Link href="/" className="flex items-center gap-2 select-none">
-              <span className="flex size-7 items-center justify-center rounded-[--radius] bg-primary text-[10px] font-bold text-primary-foreground">
+              <span className="flex size-8 items-center justify-center rounded-[--radius] bg-primary text-[10px] font-bold tracking-wide text-primary-foreground">
                 DI
               </span>
               <span className="text-sm font-semibold tracking-tight text-foreground">
@@ -45,74 +25,72 @@ export function SiteFooter() {
               </span>
             </Link>
 
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground max-w-56">
-              Expert en diagnostic d'infiltrations et détection de fuites
-              invisibles. 25+ ans d'expérience.
+            <p className="mt-4 max-w-xs text-sm leading-7 text-muted-foreground">
+              Avis indépendant avant travaux d'étanchéité, recherche de fuite et
+              analyse de devis pour propriétaires, PPE, régies et investisseurs.
             </p>
 
             <div className="mt-5 space-y-2">
               <a
-                href={`tel:${PHONE.replace(/\s/g, "")}`}
-                className="flex items-center gap-2 text-sm text-foreground/80 hover:text-primary transition-colors"
+                href={settings.phoneHref}
+                className="flex items-center gap-2 text-sm text-foreground/80 transition-colors hover:text-primary"
               >
                 <Phone size={13} weight="bold" />
-                {PHONE}
+                {settings.phone}
               </a>
               <a
-                href={`https://wa.me/${WHATSAPP.replace(/[^0-9]/g, "")}`}
+                href={settings.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-foreground/80 hover:text-[#128C7E] transition-colors"
+                className="flex items-center gap-2 text-sm text-foreground/80 transition-colors hover:text-[#128C7E]"
               >
                 <WhatsappLogo size={13} weight="fill" />
-                WhatsApp
+                Envoyer des photos
               </a>
               <a
-                href={`mailto:${EMAIL}`}
-                className="flex items-center gap-2 text-sm text-foreground/80 hover:text-primary transition-colors"
+                href={`mailto:${settings.email}`}
+                className="flex items-center gap-2 text-sm text-foreground/80 transition-colors hover:text-primary"
               >
                 <Envelope size={13} weight="bold" />
-                {EMAIL}
+                {settings.email}
               </a>
               <span className="flex items-center gap-2 text-sm text-muted-foreground">
                 <MapPin size={13} weight="bold" />
-                Genève, Vaud et environs
+                Genève, Nyon, Morges, Lausanne
               </span>
             </div>
           </div>
 
-          {/* Services */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-              Nos services
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Services
             </h3>
             <ul className="space-y-2">
-              {services.map((s) => (
-                <li key={s.href}>
+              {REQUIRED_SERVICES.map((service) => (
+                <li key={service.slug}>
                   <Link
-                    href={s.href}
-                    className="text-sm text-foreground/75 hover:text-primary transition-colors"
+                    href={`/services/${service.slug}`}
+                    className="text-sm text-foreground/75 transition-colors hover:text-primary"
                   >
-                    {s.label}
+                    {service.title}
                   </Link>
                 </li>
               ))}
             </ul>
           </div>
 
-          {/* Zones */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
-              Zones d'intervention
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+              Zones
             </h3>
             <ul className="space-y-2">
-              {zones.map((z) => (
-                <li key={z.href}>
+              {REQUIRED_AREAS.map((area) => (
+                <li key={area.slug}>
                   <Link
-                    href={z.href}
-                    className="text-sm text-foreground/75 hover:text-primary transition-colors"
+                    href={`/zones/${area.slug}`}
+                    className="text-sm text-foreground/75 transition-colors hover:text-primary"
                   >
-                    {z.label}
+                    {area.name}
                   </Link>
                 </li>
               ))}
@@ -121,31 +99,29 @@ export function SiteFooter() {
                   href="/zones"
                   className="text-sm font-medium text-primary hover:underline"
                 >
-                  Toutes les zones →
+                  Toutes les zones
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* Useful links */}
           <div>
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground mb-3">
+            <h3 className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">
               Informations
             </h3>
             <ul className="space-y-2">
               {[
-                { href: "/expertise", label: "Notre expertise" },
-                { href: "/blog", label: "Blog & conseils" },
-                { href: "/contact", label: "Contact" },
+                { href: "/blog", label: "Blog expertise" },
+                { href: "/contact", label: "Demande d'analyse" },
                 { href: "/mentions-legales", label: "Mentions légales" },
                 { href: "/confidentialite", label: "Confidentialité" },
-              ].map((l) => (
-                <li key={l.href}>
+              ].map((link) => (
+                <li key={link.href}>
                   <Link
-                    href={l.href}
-                    className="text-sm text-foreground/75 hover:text-primary transition-colors"
+                    href={link.href}
+                    className="text-sm text-foreground/75 transition-colors hover:text-primary"
                   >
-                    {l.label}
+                    {link.label}
                   </Link>
                 </li>
               ))}
@@ -153,14 +129,13 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/60 pt-6 sm:flex-row">
+        <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-border/70 pt-6 sm:flex-row">
           <p className="text-xs text-muted-foreground">
-            &copy; {new Date().getFullYear()} Diagnostic Infiltration. Tous
+            &copy; {new Date().getFullYear()} {settings.businessName}. Tous
             droits réservés.
           </p>
           <p className="text-xs text-muted-foreground">
-            Genève · Lausanne · Vaud · Nyon · Morges
+            Avis indépendant · Diagnostic · Aide à la décision
           </p>
         </div>
       </div>

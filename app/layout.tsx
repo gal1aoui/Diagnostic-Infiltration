@@ -17,10 +17,10 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: {
     template: "%s | Diagnostic Infiltration",
-    default: "Diagnostic Infiltration — Expert en détection de fuites",
+    default: "Diagnostic Infiltration - Avis indépendant avant travaux",
   },
   description:
-    "Expert en diagnostic d'infiltrations et détection de fuites invisibles sans destruction. Interventions à Genève, Lausanne, Vaud et environs.",
+    "Diagnostic indépendant d'infiltrations, recherche de fuite et analyse de devis avant travaux à Genève, Nyon et Lausanne.",
 };
 
 export default function RootLayout({

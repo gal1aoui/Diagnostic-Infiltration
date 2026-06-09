@@ -1,133 +1,68 @@
-import { CheckCircle } from "@phosphor-icons/react/dist/ssr";
-import { eq } from "drizzle-orm";
+import { ArrowRight } from "@phosphor-icons/react/dist/ssr";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaSection } from "@/components/home/cta-section";
-import { db } from "@/lib/db";
-import { services } from "@/lib/db/schema";
+import { REQUIRED_SERVICES } from "@/lib/brief-content";
 
 export const metadata: Metadata = {
-  title: "Nos services — Diagnostic Infiltration",
+  title: "Services - Diagnostic Infiltration",
   description:
-    "Diagnostic d'infiltration, détection de fuites, caméra thermique, mesure d'humidité. Expert certifié en Suisse romande.",
+    "Diagnostic infiltration, recherche de fuite, analyse de devis étanchéité et accompagnement avant travaux à Genève, Nyon et Lausanne.",
 };
 
-export default async function ServicesPage() {
-  const rows = await db
-    .select({
-      id: services.id,
-      slug: services.slug,
-      title: services.title,
-      summary: services.summary,
-    })
-    .from(services)
-    .where(eq(services.isPublished, 1))
-    .orderBy(services.sortOrder);
-
+export default function ServicesPage() {
   return (
     <>
-      <section className="border-b border-border/60 bg-secondary/30 py-16">
+      <section className="border-b border-border/70 bg-secondary/35 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Nos services
+          <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-accent">
+            Services
+          </p>
+          <h1 className="max-w-3xl text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            Comprendre avant de lancer des travaux d'étanchéité.
           </h1>
-          <p className="mt-3 max-w-2xl text-base text-muted-foreground">
-            Diagnostic non-destructif, détection de fuites et expertises
-            d&apos;humidité. Nous intervenons dans les 48h en Suisse romande.
+          <p className="mt-4 max-w-2xl text-base leading-7 text-muted-foreground">
+            Un accompagnement indépendant pour diagnostiquer, comparer les devis
+            et décider avec une vision claire du bâtiment.
           </p>
         </div>
       </section>
 
       <section className="py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          {rows.length === 0 ? (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {[
-                {
-                  slug: "diagnostic-infiltration",
-                  title: "Diagnostic d'infiltration",
-                  summary:
-                    "Localisation précise de l'origine des infiltrations sans démolition.",
-                },
-                {
-                  slug: "detection-fuites",
-                  title: "Détection de fuites",
-                  summary:
-                    "Traceur gaz, corrélation acoustique et caméra pour localiser toute fuite.",
-                },
-                {
-                  slug: "camera-thermique",
-                  title: "Caméra thermique",
-                  summary:
-                    "Thermographie infrarouge pour révéler ponts thermiques et zones humides.",
-                },
-                {
-                  slug: "mesure-humidite",
-                  title: "Mesure d'humidité",
-                  summary:
-                    "Cartographie complète de l'humidité dans les murs, dalles et planchers.",
-                },
-                {
-                  slug: "facade-toiture",
-                  title: "Façade & toiture",
-                  summary:
-                    "Inspection des façades et toitures pour identifier les points de pénétration.",
-                },
-              ].map((s) => (
-                <ServiceCard
-                  key={s.slug}
-                  slug={s.slug}
-                  title={s.title}
-                  summary={s.summary}
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {rows.map((s) => (
-                <ServiceCard
-                  key={s.id}
-                  slug={s.slug}
-                  title={s.title}
-                  summary={s.summary}
-                />
-              ))}
-            </div>
-          )}
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            {REQUIRED_SERVICES.map((service) => {
+              const Icon = service.icon;
+              return (
+                <Link
+                  key={service.slug}
+                  href={`/services/${service.slug}`}
+                  className="group flex min-h-[260px] flex-col rounded-[--radius] border border-border bg-background p-6 transition-colors hover:border-primary/45 hover:bg-primary/[0.035]"
+                >
+                  <div className="mb-6 flex items-center justify-between">
+                    <span className="flex size-10 items-center justify-center rounded-[--radius] bg-primary/8 text-primary">
+                      <Icon size={20} weight="duotone" />
+                    </span>
+                    <ArrowRight
+                      size={15}
+                      weight="bold"
+                      className="text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:text-primary"
+                    />
+                  </div>
+                  <h2 className="text-lg font-semibold tracking-tight text-foreground">
+                    {service.title}
+                  </h2>
+                  <p className="mt-3 flex-1 text-sm leading-7 text-muted-foreground">
+                    {service.summary}
+                  </p>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       <CtaSection />
     </>
-  );
-}
-
-function ServiceCard({
-  slug,
-  title,
-  summary,
-}: {
-  slug: string;
-  title: string;
-  summary: string | null;
-}) {
-  return (
-    <Link
-      href={`/services/${slug}`}
-      className="group flex flex-col rounded-[--radius] border border-border bg-background p-6 transition-colors hover:border-primary/40 hover:bg-primary/5"
-    >
-      <div className="mb-3 flex size-9 items-center justify-center rounded-full bg-primary/10">
-        <CheckCircle size={18} weight="duotone" className="text-primary" />
-      </div>
-      <h2 className="mb-2 text-base font-semibold text-foreground">{title}</h2>
-      {summary && (
-        <p className="flex-1 text-sm leading-relaxed text-muted-foreground">
-          {summary}
-        </p>
-      )}
-      <span className="mt-4 text-xs font-medium text-primary transition-colors group-hover:underline">
-        En savoir plus →
-      </span>
-    </Link>
   );
 }

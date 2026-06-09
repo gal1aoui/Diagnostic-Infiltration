@@ -1,14 +1,16 @@
-import { MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
+import { ArrowRight, MapPin, Phone } from "@phosphor-icons/react/dist/ssr";
 import { eq } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
+import { connection } from "next/server";
+import { MarkdownProse } from "@/components/content/markdown-prose";
 import { CtaSection } from "@/components/home/cta-section";
 import { FaqSection } from "@/components/home/faq-section";
+import { getAreaBySlug, REQUIRED_AREAS } from "@/lib/brief-content";
 import { db } from "@/lib/db";
 import { areas } from "@/lib/db/schema";
-
-const PHONE = "+41 22 000 00 00";
+import { getSiteSettings } from "@/lib/site-settings";
 
 export async function generateMetadata({
   params,
@@ -16,22 +18,13 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const [area] = await db
-    .select({
-      name: areas.name,
-      seoTitle: areas.seoTitle,
-      seoDescription: areas.seoDescription,
-    })
-    .from(areas)
-    .where(eq(areas.slug, slug))
-    .limit(1);
+  const area = getAreaBySlug(slug);
 
   if (!area) return { title: "Zone introuvable" };
 
   return {
-    title:
-      area.seoTitle ?? `Diagnostic infiltration ${area.name} — Expert certifié`,
-    description: area.seoDescription ?? undefined,
+    title: `Expert infiltration ${area.name} | Diagnostic Infiltration`,
+    description: `Avis indépendant avant travaux d'étanchéité à ${area.name}. Diagnostic infiltration, recherche de fuite et analyse de devis.`,
   };
 }
 
@@ -41,77 +34,109 @@ export default async function ZonePage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  if (slug === "vaud") redirect("/zones");
 
-  const [area] = await db
-    .select()
+  const area = getAreaBySlug(slug);
+  if (!area) notFound();
+
+  await connection();
+  const [dbArea] = await db
+    .select({
+      summary: areas.summary,
+      bodyMarkdown: areas.bodyMarkdown,
+      isPublished: areas.isPublished,
+    })
     .from(areas)
     .where(eq(areas.slug, slug))
-    .limit(1);
+    .limit(1)
+    .catch(() => []);
 
-  if (!area || !area.isPublished) notFound();
+  const settings = await getSiteSettings();
+  const body =
+    dbArea?.isPublished && dbArea.bodyMarkdown
+      ? dbArea.bodyMarkdown
+      : `## Diagnostic infiltration à ${area.name}\n\n${area.summary}\n\n## Pourquoi demander un avis indépendant ?\n\nAvant de lancer des travaux d'étanchéité, le diagnostic aide à comprendre l'origine probable du problème, à comparer les devis et à décider avec une lecture objective.\n\n## Situations fréquentes\n\n- Terrasse ou balcon qui fuit\n- Mur humide ou humidité persistante\n- Sous-sol ou cave infiltrée\n- Toiture ou façade suspectée\n- Devis très différents pour un même problème`;
 
   return (
     <>
-      {/* Hero */}
-      <section className="border-b border-border/60 bg-secondary/30 py-16">
+      <section className="border-b border-border/70 bg-secondary/35 py-16">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-3 text-sm text-muted-foreground">
+          <div className="mb-4 text-sm text-muted-foreground">
             <Link href="/" className="transition-colors hover:text-foreground">
               Accueil
             </Link>
             <span className="mx-2 text-muted-foreground/40">/</span>
-            <span>Zones</span>
+            <Link
+              href="/zones"
+              className="transition-colors hover:text-foreground"
+            >
+              Zones
+            </Link>
             <span className="mx-2 text-muted-foreground/40">/</span>
             <span>{area.name}</span>
           </div>
 
-          <div className="flex items-center gap-2">
-            <MapPin size={20} weight="duotone" className="text-accent" />
-            <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-              Diagnostic infiltration {area.name}
-            </h1>
-          </div>
+          <p className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-widest text-accent">
+            <MapPin size={15} weight="duotone" />
+            Canton {area.canton}
+          </p>
+          <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-5xl">
+            Expert en diagnostic d'infiltration à {area.name}
+          </h1>
+          <p className="mt-4 max-w-2xl text-lg leading-8 text-muted-foreground">
+            {dbArea?.isPublished && dbArea.summary
+              ? dbArea.summary
+              : area.summary}
+          </p>
 
-          {area.canton && (
-            <p className="mt-1 text-sm text-muted-foreground">
-              Canton de {area.canton}
-            </p>
-          )}
-
-          {area.summary && (
-            <p className="mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              {area.summary}
-            </p>
-          )}
-
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+          <div className="mt-7 flex flex-col gap-3 sm:flex-row">
             <Link
               href="/contact"
-              className="inline-flex items-center justify-center rounded-[--radius] bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
+              className="inline-flex items-center justify-center gap-2 rounded-[--radius] bg-primary px-6 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
             >
-              Demander un diagnostic
+              Demander une analyse
+              <ArrowRight size={15} weight="bold" />
             </Link>
             <a
-              href={`tel:${PHONE.replace(/\s/g, "")}`}
-              className="inline-flex items-center justify-center gap-2 rounded-[--radius] border border-border px-6 py-3 text-sm font-medium text-foreground transition-colors hover:bg-muted"
+              href={settings.phoneHref}
+              className="inline-flex items-center justify-center gap-2 rounded-[--radius] border border-border bg-background px-6 py-3 text-sm font-semibold text-foreground transition-colors hover:bg-muted"
             >
               <Phone size={14} weight="bold" />
-              {PHONE}
+              {settings.phone}
             </a>
           </div>
         </div>
       </section>
 
-      {/* Body */}
-      {area.bodyMarkdown && (
-        <section className="py-16">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-            <pre className="whitespace-pre-wrap font-sans text-sm leading-relaxed text-foreground">
-              {area.bodyMarkdown}
-            </pre>
-          </div>
-        </section>
-      )}
+      <section className="py-16">
+        <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:px-8">
+          <MarkdownProse
+            content={body}
+            className="rounded-[--radius] border border-border bg-background p-6 sm:p-8"
+          />
+          <aside className="h-fit rounded-[--radius] border border-border bg-secondary/35 p-5">
+            <h2 className="text-sm font-semibold uppercase tracking-widest text-muted-foreground">
+              Zone initiale
+            </h2>
+            <ul className="mt-4 space-y-2 text-sm text-foreground">
+              {REQUIRED_AREAS.map((item) => (
+                <li key={item.slug}>
+                  <Link
+                    href={`/zones/${item.slug}`}
+                    className={
+                      item.slug === area.slug
+                        ? "font-semibold text-primary"
+                        : "text-muted-foreground transition-colors hover:text-primary"
+                    }
+                  >
+                    {item.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </aside>
+        </div>
+      </section>
 
       <FaqSection />
       <CtaSection />

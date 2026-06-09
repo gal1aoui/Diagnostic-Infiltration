@@ -57,7 +57,7 @@ export function LoginForm() {
 
       {(state as LoginState)?.message && (
         <p className="rounded-[--radius] bg-destructive/10 px-3 py-2 text-sm text-destructive">
-          {(state as LoginState)!.message}
+          {(state as LoginState)?.message}
         </p>
       )}
 

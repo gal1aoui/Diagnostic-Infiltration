@@ -10,7 +10,7 @@ import {
 } from "@phosphor-icons/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { cn } from "@/lib/utils";
 
 interface NavLink {
@@ -21,10 +21,16 @@ interface NavLink {
 interface MobileNavProps {
   links: NavLink[];
   phone: string;
-  whatsapp: string;
+  phoneHref: string;
+  whatsappHref: string;
 }
 
-export function MobileNav({ links, phone, whatsapp }: MobileNavProps) {
+export function MobileNav({
+  links,
+  phone,
+  phoneHref,
+  whatsappHref,
+}: MobileNavProps) {
   const pathname = usePathname();
   const closeBtnRef = useRef<HTMLButtonElement>(null);
 
@@ -94,30 +100,33 @@ export function MobileNav({ links, phone, whatsapp }: MobileNavProps) {
             <Drawer.Close
               render={
                 <a
-                  href={`tel:${phone.replace(/\s/g, "")}`}
+                  href={phoneHref}
                   className="flex items-center gap-3 rounded-[--radius] bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground transition-colors hover:bg-primary/90"
-                />
+                >
+                  <Phone size={16} weight="bold" />
+                  <span>
+                    Appeler{" "}
+                    <span className="font-normal opacity-80">{phone}</span>
+                  </span>
+                  <ArrowRight size={14} className="ml-auto" />
+                </a>
               }
-            >
-              <Phone size={16} weight="bold" />
-              Appeler maintenant
-              <ArrowRight size={14} className="ml-auto" />
-            </Drawer.Close>
+            />
 
             <Drawer.Close
               render={
                 <a
-                  href={`https://wa.me/${whatsapp.replace(/[^0-9]/g, "")}`}
+                  href={whatsappHref}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center gap-3 rounded-[--radius] bg-[#25D366]/10 px-4 py-3 text-sm font-semibold text-[#128C7E] transition-colors hover:bg-[#25D366]/20"
-                />
+                >
+                  <WhatsappLogo size={16} weight="fill" />
+                  Envoyer des photos
+                  <ArrowRight size={14} className="ml-auto" />
+                </a>
               }
-            >
-              <WhatsappLogo size={16} weight="fill" />
-              WhatsApp
-              <ArrowRight size={14} className="ml-auto" />
-            </Drawer.Close>
+            />
 
             <Drawer.Close
               render={
@@ -127,7 +136,7 @@ export function MobileNav({ links, phone, whatsapp }: MobileNavProps) {
                 />
               }
             >
-              Demander un diagnostic gratuit
+              Demander une analyse
             </Drawer.Close>
           </div>
         </Drawer.Popup>

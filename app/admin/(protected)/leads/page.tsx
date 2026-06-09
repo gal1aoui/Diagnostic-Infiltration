@@ -1,9 +1,10 @@
-import { desc, eq, sql } from "drizzle-orm";
+import { Paperclip } from "@phosphor-icons/react/dist/ssr";
+import { desc, eq, inArray, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
-import { leads } from "@/lib/db/schema";
+import { leadAttachments, leads } from "@/lib/db/schema";
 
 export const metadata: Metadata = { title: "Leads — Admin" };
 
@@ -48,6 +49,26 @@ export default async function LeadsPage({
       .offset(offset),
     db.select({ count: sql<string>`count(*)` }).from(leads).where(statusFilter),
   ]);
+
+  const attachmentRows =
+    rows.length > 0
+      ? await db
+          .select({ leadId: leadAttachments.leadId })
+          .from(leadAttachments)
+          .where(
+            inArray(
+              leadAttachments.leadId,
+              rows.map((lead) => lead.id),
+            ),
+          )
+      : [];
+  const attachmentCounts = attachmentRows.reduce<Record<number, number>>(
+    (acc, attachment) => {
+      acc[attachment.leadId] = (acc[attachment.leadId] ?? 0) + 1;
+      return acc;
+    },
+    {},
+  );
 
   const total = Number(countRow?.count ?? "0");
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
@@ -145,14 +166,31 @@ export default async function LeadsPage({
                     className="transition-colors hover:bg-muted/30"
                   >
                     <td className="px-4 py-3 font-medium text-foreground">
-                      {lead.fullName}
+                      <div className="flex items-center gap-2">
+                        <span>{lead.fullName}</span>
+                        {attachmentCounts[lead.id] ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-accent/10 px-2 py-0.5 text-[11px] font-medium text-accent">
+                            <Paperclip size={11} weight="bold" />
+                            {attachmentCounts[lead.id]}
+                          </span>
+                        ) : null}
+                      </div>
                     </td>
                     <td className="hidden px-4 py-3 text-muted-foreground sm:table-cell">
                       <div className="text-sm">{lead.email}</div>
                       <div className="text-xs">{lead.phone}</div>
                     </td>
                     <td className="hidden px-4 py-3 text-muted-foreground md:table-cell">
-                      {lead.serviceSlug ?? "—"}
+                      <div className="space-y-1">
+                        <span className="inline-flex rounded-[--radius] bg-muted px-2 py-0.5 text-xs text-foreground">
+                          {lead.serviceSlug ?? "Non précisé"}
+                        </span>
+                        {lead.areaSlug && (
+                          <span className="ml-1 inline-flex rounded-[--radius] bg-secondary px-2 py-0.5 text-xs text-muted-foreground">
+                            {lead.areaSlug}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="px-4 py-3">
                       <span

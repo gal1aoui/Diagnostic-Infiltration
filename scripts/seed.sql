@@ -503,4 +503,194 @@ INSERT IGNORE INTO redirects (from_path, to_path, status_code, is_active) VALUES
 ('/thermographie',       '/services/thermographie-infrarouge', 301, 1),
 ('/contact-urgence',     '/contact',                           302, 1);
 
+-- -----------------------------------------------------------------------------
+-- brief alignment: strict premium diagnostic positioning
+-- -----------------------------------------------------------------------------
+
+UPDATE site_settings
+SET
+  business_name = 'Diagnostic Infiltration',
+  phone = COALESCE(phone, '+41 22 000 00 00'),
+  whatsapp = COALESCE(whatsapp, '+41 22 000 00 00'),
+  email = COALESCE(email, 'contact@diagnostic-infiltration.ch'),
+  address = COALESCE(address, 'Genève, Suisse'),
+  schema_latitude = COALESCE(schema_latitude, '46.2044'),
+  schema_longitude = COALESCE(schema_longitude, '6.1432')
+WHERE site_key = 'default';
+
+UPDATE services
+SET is_published = 0
+WHERE slug NOT IN (
+  'diagnostic-infiltration',
+  'recherche-fuite',
+  'analyse-devis-etancheite',
+  'expertise-avant-travaux',
+  'accompagnement-travaux'
+);
+
+INSERT INTO services
+  (locale, slug, title, summary, body_markdown, seo_title, seo_description, is_published, sort_order)
+VALUES
+('fr-CH', 'diagnostic-infiltration',
+ 'Diagnostic infiltration',
+ 'Inspection sur site pour comprendre l''origine réelle d''une infiltration avant tout engagement de travaux.',
+ '## Une inspection indépendante avant travaux\n\nNous analysons les symptômes, le contexte du bâtiment et les devis déjà reçus afin de distinguer l''urgence, les causes probables et les travaux réellement nécessaires.\n\n## Ce que vous recevez\n\n- Inspection des zones touchées\n- Lecture critique des symptômes d''humidité\n- Hypothèses de causes classées par probabilité\n- Priorités d''action avant dépenses importantes\n- Synthèse claire pour propriétaire, PPE ou régie',
+ 'Diagnostic infiltration Genève Nyon Lausanne',
+ 'Avis indépendant avant travaux pour infiltration d''eau à Genève, Nyon et Lausanne.',
+ 1, 0),
+('fr-CH', 'recherche-fuite',
+ 'Recherche de fuite',
+ 'Identification des causes probables d''une fuite ou d''une entrée d''eau sans démarrer directement un chantier lourd.',
+ '## Identifier la cause probable\n\nLa recherche de fuite sert à éviter les décisions trop rapides : ouvrir une terrasse, refaire une toiture ou remplacer un drainage sans preuve suffisante.\n\n## Points analysés\n\n- Traces visibles et zones actives\n- Terrasse, balcon, toiture, façade ou sous-sol\n- Conditions d''apparition de l''eau\n- Historique des interventions précédentes\n- Recommandations pour investigations complémentaires',
+ 'Recherche de fuite Genève Lausanne',
+ 'Recherche de fuite et avis indépendant avant travaux à Genève, Nyon et Lausanne.',
+ 1, 1),
+('fr-CH', 'analyse-devis-etancheite',
+ 'Analyse de devis étanchéité',
+ 'Étude critique de devis très différents pour comprendre ce qui est justifié, excessif ou incomplet.',
+ '## Comprendre les écarts de devis\n\nUn même problème peut générer un devis à CHF 18''000, CHF 42''000 ou CHF 75''000. L''analyse indépendante aide à vérifier si les travaux proposés répondent bien à la cause.\n\n## Analyse réalisée\n\n- Comparaison des postes et hypothèses\n- Identification des zones floues ou surdimensionnées\n- Questions à poser aux entreprises\n- Risques techniques non traités\n- Avis synthétique avant signature',
+ 'Analyse devis étanchéité Genève Lausanne',
+ 'Analyse indépendante de devis d''étanchéité avant signature.',
+ 1, 2),
+('fr-CH', 'expertise-avant-travaux',
+ 'Expertise avant travaux',
+ 'Avis indépendant avant de valider un chantier d''étanchéité, de drainage, de terrasse ou de toiture.',
+ '## Décider avant d''engager un budget important\n\nL''expertise avant travaux sécurise la décision lorsque les enjeux financiers sont élevés ou lorsque plusieurs intervenants proposent des solutions contradictoires.\n\n## Cas fréquents\n\n- Terrasse ou balcon à refaire\n- Sous-sol humide ou cave infiltrée\n- Toiture suspectée\n- Façade ou joint de dilatation en cause\n- Litige entre propriétaire, PPE, régie ou assurance',
+ 'Expertise avant travaux infiltration',
+ 'Avis indépendant avant travaux d''étanchéité à Genève, Nyon et Lausanne.',
+ 1, 3),
+('fr-CH', 'accompagnement-travaux',
+ 'Accompagnement travaux',
+ 'Orientation du propriétaire et coordination d''intervenants spécialisés lorsque des travaux deviennent nécessaires.',
+ '## Être accompagné sans conflit d''intérêt\n\nNous ne vendons pas des travaux d''étanchéité. Notre rôle est d''aider à choisir les bons spécialistes, à clarifier les priorités et à garder une lecture objective des propositions.\n\n## Accompagnement possible\n\n- Préparation des questions techniques\n- Aide à la consultation d''entreprises\n- Coordination avec spécialistes qualifiés\n- Relecture d''offres ajustées\n- Suivi de décision côté propriétaire',
+ 'Accompagnement travaux infiltration',
+ 'Aide à la décision et accompagnement avant travaux d''étanchéité.',
+ 1, 4)
+ON DUPLICATE KEY UPDATE
+  title = VALUES(title),
+  summary = VALUES(summary),
+  body_markdown = VALUES(body_markdown),
+  seo_title = VALUES(seo_title),
+  seo_description = VALUES(seo_description),
+  is_published = VALUES(is_published),
+  sort_order = VALUES(sort_order);
+
+UPDATE areas
+SET is_published = 0
+WHERE slug NOT IN ('geneve', 'nyon', 'gland', 'rolle', 'morges', 'lausanne');
+
+UPDATE blog_posts
+SET is_published = 0
+WHERE slug IN (
+  'cecb-obligation-vente-immeuble-suisse',
+  'thermographie-infrarouge-bilan-energetique',
+  'entretenir-toiture-tuiles-suisse'
+);
+
+UPDATE faq_items
+SET is_published = 0
+WHERE question LIKE '%CECB%'
+  OR answer LIKE '%CECB%'
+  OR answer LIKE '%Suisse romande%';
+
+UPDATE testimonials
+SET is_published = 0
+WHERE quote LIKE '%CECB%'
+  OR locality LIKE '%(NE)%'
+  OR locality LIKE '%(FR)%'
+  OR locality LIKE '%(BE)%'
+  OR locality LIKE '%(VS)%'
+  OR locality LIKE '%Neuch%'
+  OR locality LIKE '%Fribourg%'
+  OR locality LIKE '%Valais%'
+  OR locality LIKE '%Moutier%';
+
+UPDATE leads
+SET
+  service_slug = CASE service_slug
+    WHEN 'diagnostic-infiltration-eau' THEN 'diagnostic-infiltration'
+    WHEN 'expertise-humidite' THEN 'diagnostic-infiltration'
+    WHEN 'thermographie-infrarouge' THEN 'recherche-fuite'
+    WHEN 'diagnostic-toiture' THEN 'expertise-avant-travaux'
+    WHEN 'bilan-energetique' THEN 'analyse-devis-etancheite'
+    WHEN 'expertise-avant-achat' THEN 'expertise-avant-travaux'
+    ELSE service_slug
+  END,
+  area_slug = CASE
+    WHEN area_slug IN ('neuchatel', 'fribourg', 'berne', 'valais') THEN 'geneve'
+    ELSE area_slug
+  END,
+  source_page = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
+    COALESCE(source_page, '/contact'),
+    '/services/diagnostic-infiltration-eau', '/services/diagnostic-infiltration'),
+    '/services/expertise-humidite', '/services/diagnostic-infiltration'),
+    '/services/thermographie-infrarouge', '/services/recherche-fuite'),
+    '/services/diagnostic-toiture', '/services/expertise-avant-travaux'),
+    '/services/bilan-energetique', '/services/analyse-devis-etancheite'),
+    '/services/expertise-avant-achat', '/services/expertise-avant-travaux');
+
+INSERT INTO areas
+  (locale, slug, name, canton, summary, body_markdown, seo_title, seo_description, is_published)
+VALUES
+('fr-CH', 'geneve', 'Genève', 'GE',
+ 'Genève, Vernier, Meyrin, Lancy, Carouge, Versoix, Veyrier, Thônex, Chêne-Bougeries et Cologny.',
+ '## Diagnostic infiltration à Genève\n\nObtenez un avis indépendant avant de signer un devis d''étanchéité ou de lancer des travaux coûteux.\n\n## Situations fréquentes\n\n- Mur humide\n- Terrasse ou balcon qui fuit\n- Sous-sol infiltré\n- Toiture ou façade suspectée',
+ 'Expert infiltration Genève',
+ 'Diagnostic infiltration et analyse de devis à Genève.',
+ 1),
+('fr-CH', 'nyon', 'Nyon', 'VD',
+ 'Nyon et la Côte vaudoise pour diagnostics indépendants avant travaux d''étanchéité.',
+ '## Diagnostic infiltration à Nyon\n\nAnalyse indépendante des infiltrations, problèmes d''humidité et devis d''étanchéité avant travaux.',
+ 'Expert infiltration Nyon',
+ 'Diagnostic infiltration et analyse de devis à Nyon.',
+ 1),
+('fr-CH', 'gland', 'Gland', 'VD',
+ 'Interventions ciblées à Gland pour infiltrations, humidité persistante et analyse de devis.',
+ '## Diagnostic infiltration à Gland\n\nAvis indépendant pour comprendre la cause probable avant de lancer un chantier d''étanchéité.',
+ 'Expert infiltration Gland',
+ 'Diagnostic infiltration et analyse de devis à Gland.',
+ 1),
+('fr-CH', 'rolle', 'Rolle', 'VD',
+ 'Diagnostics à Rolle et environs pour propriétaires, PPE et régies confrontés à des infiltrations.',
+ '## Diagnostic infiltration à Rolle\n\nLecture technique indépendante avant travaux de terrasse, toiture, façade ou sous-sol.',
+ 'Expert infiltration Rolle',
+ 'Diagnostic infiltration et analyse de devis à Rolle.',
+ 1),
+('fr-CH', 'morges', 'Morges', 'VD',
+ 'Morges, Saint-Prex, Préverenges et communes proches pour avis indépendant avant travaux.',
+ '## Diagnostic infiltration à Morges\n\nAide à la décision avant travaux d''étanchéité, drainage, terrasse ou toiture.',
+ 'Expert infiltration Morges',
+ 'Diagnostic infiltration et analyse de devis à Morges.',
+ 1),
+('fr-CH', 'lausanne', 'Lausanne', 'VD',
+ 'Lausanne, Écublens, Pully et environs pour expertise infiltration et humidité.',
+ '## Diagnostic infiltration à Lausanne\n\nAvis indépendant avant d''accepter un devis de plusieurs milliers de francs.',
+ 'Expert infiltration Lausanne',
+ 'Diagnostic infiltration et analyse de devis à Lausanne.',
+ 1)
+ON DUPLICATE KEY UPDATE
+  name = VALUES(name),
+  canton = VALUES(canton),
+  summary = VALUES(summary),
+  body_markdown = VALUES(body_markdown),
+  seo_title = VALUES(seo_title),
+  seo_description = VALUES(seo_description),
+  is_published = VALUES(is_published);
+
+INSERT INTO redirects (from_path, to_path, status_code, is_active) VALUES
+('/services/diagnostic-infiltration-eau', '/services/diagnostic-infiltration', 301, 1),
+('/services/detection-fuites', '/services/recherche-fuite', 301, 1),
+('/services/camera-thermique', '/services/recherche-fuite', 301, 1),
+('/services/mesure-humidite', '/services/diagnostic-infiltration', 301, 1),
+('/services/facade-toiture', '/services/expertise-avant-travaux', 301, 1),
+('/services/expertise-humidite', '/services/diagnostic-infiltration', 301, 1),
+('/services/thermographie-infrarouge', '/services/recherche-fuite', 301, 1),
+('/services/diagnostic-toiture', '/services/expertise-avant-travaux', 301, 1),
+('/services/bilan-energetique', '/services/diagnostic-infiltration', 301, 1),
+('/services/expertise-avant-achat', '/services/expertise-avant-travaux', 301, 1)
+ON DUPLICATE KEY UPDATE
+  to_path = VALUES(to_path),
+  status_code = VALUES(status_code),
+  is_active = VALUES(is_active);
+
 SET foreign_key_checks = 1;

@@ -1,36 +1,39 @@
 import { Star } from "@phosphor-icons/react/dist/ssr";
 import { eq } from "drizzle-orm";
+import { connection } from "next/server";
 import { db } from "@/lib/db";
 import { testimonials } from "@/lib/db/schema";
 
 const FALLBACK = [
   {
     id: -1,
-    clientName: "Jean-Marc D.",
+    clientName: "Propriétaire PPE",
     locality: "Genève",
     rating: 5,
     quote:
-      "Infiltration mystérieuse depuis des mois. En une heure, le technicien a localisé exactement la fissure derrière le carrelage — sans casser quoi que ce soit. Rapport très professionnel.",
+      "Deux devis proposaient des travaux très différents. L'analyse indépendante nous a permis de comprendre les risques et de poser les bonnes questions avant l'assemblée.",
   },
   {
     id: -2,
-    clientName: "Sophie M.",
+    clientName: "Régie immobilière",
     locality: "Lausanne",
     rating: 5,
     quote:
-      "Notre copropriété avait une fuite dans les communs depuis des années. Grâce à la caméra thermique, l'origine a été trouvée en 30 minutes. Excellent rapport qualité-prix.",
+      "Le rapport a clarifié l'origine probable de l'humidité et évité une intervention trop large sur une terrasse.",
   },
   {
     id: -3,
-    clientName: "Pierre & Anne L.",
+    clientName: "Investisseur",
     locality: "Nyon",
     rating: 5,
     quote:
-      "Très satisfaits. Avant de faire de gros travaux, le diagnostic nous a évité de démolir la salle de bain entière. La fuite venait d'un joint et non des canalisations.",
+      "Avant d'engager un budget important, nous avions besoin d'un avis sans conflit d'intérêt. La synthèse était claire et exploitable.",
   },
 ];
 
 export async function TestimonialsSection() {
+  await connection();
+
   const dbRows = await db
     .select({
       id: testimonials.id,
@@ -42,19 +45,20 @@ export async function TestimonialsSection() {
     .from(testimonials)
     .where(eq(testimonials.isPublished, 1))
     .orderBy(testimonials.sortOrder)
-    .limit(3);
+    .limit(3)
+    .catch(() => []);
 
   const items = dbRows.length > 0 ? dbRows : FALLBACK;
 
   return (
-    <section className="bg-secondary/30 py-20">
+    <section className="bg-secondary/35 py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="mb-12 text-center">
+        <div className="mb-12 max-w-2xl">
           <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-accent">
-            Témoignages
+            Confiance
           </p>
           <h2 className="text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
-            Ce que disent nos clients
+            Des décisions plus claires avant travaux.
           </h2>
         </div>
 
@@ -64,8 +68,7 @@ export async function TestimonialsSection() {
               key={item.id}
               className="flex flex-col rounded-[--radius] border border-border bg-background p-6"
             >
-              {/* Stars */}
-              <div className="mb-3 flex gap-0.5">
+              <div className="mb-4 flex gap-0.5">
                 {Array.from({ length: item.rating ?? 5 }, (_, i) => i + 1).map(
                   (starNum) => (
                     <Star
@@ -78,18 +81,18 @@ export async function TestimonialsSection() {
                 )}
               </div>
 
-              <p className="flex-1 text-sm leading-relaxed text-foreground">
-                &ldquo;{item.quote}&rdquo;
+              <p className="flex-1 text-sm leading-7 text-foreground">
+                “{item.quote}”
               </p>
 
-              <footer className="mt-4 border-t border-border/60 pt-4">
+              <footer className="mt-5 border-t border-border/70 pt-4">
                 <cite className="not-italic">
                   <span className="text-sm font-medium text-foreground">
                     {item.clientName}
                   </span>
                   {item.locality && (
                     <span className="ml-1 text-xs text-muted-foreground">
-                      — {item.locality}
+                      · {item.locality}
                     </span>
                   )}
                 </cite>

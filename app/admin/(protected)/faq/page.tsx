@@ -1,4 +1,4 @@
-import { asc, eq, isNull } from "drizzle-orm";
+import { asc, isNull } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { verifySession } from "@/lib/dal";

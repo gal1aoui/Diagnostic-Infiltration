@@ -311,6 +311,27 @@ export const leads = mysqlTable(
 
 // ─── lead_events ──────────────────────────────────────────────────────────────
 
+export const leadAttachments = mysqlTable(
+  "lead_attachments",
+  {
+    id: int("id").primaryKey().autoincrement(),
+    leadId: int("lead_id")
+      .notNull()
+      .references(() => leads.id, { onDelete: "cascade" }),
+    storageKey: varchar("storage_key", { length: 500 }).notNull(),
+    originalFilename: varchar("original_filename", { length: 255 }).notNull(),
+    mimeType: varchar("mime_type", { length: 100 }).notNull(),
+    sizeBytes: int("size_bytes").notNull(),
+    createdAt: datetime("created_at", { mode: "date" })
+      .notNull()
+      .default(sql`now(3)`),
+  },
+  (t) => [
+    index("lead_attachments_lead_created_idx").on(t.leadId, t.createdAt),
+    uniqueIndex("lead_attachments_storage_key_uq").on(t.storageKey),
+  ],
+);
+
 export const leadEvents = mysqlTable(
   "lead_events",
   {
@@ -381,6 +402,7 @@ export type BlogPost = typeof blogPosts.$inferSelect;
 export type FaqItem = typeof faqItems.$inferSelect;
 export type Testimonial = typeof testimonials.$inferSelect;
 export type Lead = typeof leads.$inferSelect;
+export type LeadAttachment = typeof leadAttachments.$inferSelect;
 export type LeadEvent = typeof leadEvents.$inferSelect;
 export type Redirect = typeof redirects.$inferSelect;
 export type SiteSettings = typeof siteSettings.$inferSelect;

@@ -19,6 +19,8 @@
 
 # production
 /build
+/private_uploads
+next-dev.*.log
 
 # misc
 .DS_Store

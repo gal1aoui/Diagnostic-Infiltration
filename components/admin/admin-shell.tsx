@@ -19,7 +19,9 @@ export function AdminShell({ children, adminEmail }: AdminShellProps) {
     <div className="flex min-h-screen bg-muted/20">
       {/* Mobile backdrop */}
       {open && (
-        <div
+        <button
+          type="button"
+          aria-label="Fermer le menu"
           className="fixed inset-0 z-30 bg-black/40 lg:hidden"
           onClick={() => setOpen(false)}
         />
@@ -47,6 +49,7 @@ export function AdminShell({ children, adminEmail }: AdminShellProps) {
             </span>
           </Link>
           <button
+            type="button"
             onClick={() => setOpen(false)}
             className="rounded-[--radius] p-1 text-muted-foreground hover:bg-muted hover:text-foreground lg:hidden"
             aria-label="Fermer le menu"
@@ -80,6 +83,7 @@ export function AdminShell({ children, adminEmail }: AdminShellProps) {
         {/* Mobile top bar */}
         <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border/60 bg-background px-4 lg:hidden">
           <button
+            type="button"
             onClick={() => setOpen(true)}
             className="rounded-[--radius] p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground"
             aria-label="Ouvrir la navigation"

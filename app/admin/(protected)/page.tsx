@@ -1,6 +1,12 @@
 import { desc, eq, sql } from "drizzle-orm";
 import type { Metadata } from "next";
 import Link from "next/link";
+import {
+  REQUIRED_AREAS,
+  REQUIRED_BLOG_TOPICS,
+  REQUIRED_SEO_PAGES,
+  REQUIRED_SERVICES,
+} from "@/lib/brief-content";
 import { verifySession } from "@/lib/dal";
 import { db } from "@/lib/db";
 import {
@@ -44,6 +50,8 @@ export default async function DashboardPage() {
     publishedZones,
     publishedPosts,
     publishedTestimonials,
+    serviceCoverage,
+    areaCoverage,
   ] = await Promise.all([
     // Total leads
     db
@@ -108,6 +116,13 @@ export default async function DashboardPage() {
       .from(testimonials)
       .where(eq(testimonials.isPublished, 1))
       .then((r) => Number(r[0]?.count ?? 0)),
+
+    db
+      .select({ slug: services.slug })
+      .from(services)
+      .where(eq(services.isPublished, 1)),
+
+    db.select({ slug: areas.slug }).from(areas).where(eq(areas.isPublished, 1)),
   ]);
 
   const newLeads = Number(
@@ -151,6 +166,37 @@ export default async function DashboardPage() {
       label: "Témoignages publiés",
       value: publishedTestimonials,
       href: "/admin/testimonials",
+    },
+  ];
+
+  const serviceSlugs = new Set(serviceCoverage.map((service) => service.slug));
+  const areaSlugs = new Set(areaCoverage.map((area) => area.slug));
+  const missingServices = REQUIRED_SERVICES.filter(
+    (service) => !serviceSlugs.has(service.slug),
+  );
+  const missingAreas = REQUIRED_AREAS.filter(
+    (area) => !areaSlugs.has(area.slug),
+  );
+  const healthItems = [
+    {
+      label: "Services brief",
+      value: `${REQUIRED_SERVICES.length - missingServices.length}/${REQUIRED_SERVICES.length}`,
+      tone: missingServices.length ? "text-amber-700" : "text-green-700",
+    },
+    {
+      label: "Zones brief",
+      value: `${REQUIRED_AREAS.length - missingAreas.length}/${REQUIRED_AREAS.length}`,
+      tone: missingAreas.length ? "text-amber-700" : "text-green-700",
+    },
+    {
+      label: "Pages SEO requises",
+      value: REQUIRED_SEO_PAGES.length,
+      tone: "text-foreground",
+    },
+    {
+      label: "Sujets blog brief",
+      value: REQUIRED_BLOG_TOPICS.length,
+      tone: "text-foreground",
     },
   ];
 
@@ -303,6 +349,37 @@ export default async function DashboardPage() {
                   </li>
                 ))}
               </ul>
+            </div>
+          </div>
+
+          <div>
+            <h2 className="mb-3 text-sm font-semibold text-foreground">
+              Santé du brief
+            </h2>
+            <div className="overflow-hidden rounded-[--radius] border border-border bg-background">
+              <ul className="divide-y divide-border">
+                {healthItems.map((item) => (
+                  <li
+                    key={item.label}
+                    className="flex items-center justify-between px-4 py-2.5"
+                  >
+                    <span className="text-sm text-foreground">
+                      {item.label}
+                    </span>
+                    <span
+                      className={`rounded-full bg-muted px-2 py-0.5 text-xs font-semibold tabular-nums ${item.tone}`}
+                    >
+                      {item.value}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              {(missingServices.length > 0 || missingAreas.length > 0) && (
+                <div className="border-t border-border bg-amber-50 px-4 py-3 text-xs leading-5 text-amber-800">
+                  Des contenus requis par le cahier des charges ne sont pas
+                  encore publiés dans le CMS.
+                </div>
+              )}
             </div>
           </div>
         </div>
